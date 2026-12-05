@@ -11,7 +11,7 @@
 
     <artifactId>unit-test</artifactId>
     <name>Unit Test dependency chain</name>
-    <description>Dependency Chain for unit tests</description>
+    <description>No-boilerplate dependencies: one dependency for unit tests</description>
 
     <dependencies>
         <!-- JUnit 5 Basic deps -->

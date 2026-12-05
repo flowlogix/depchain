@@ -11,7 +11,7 @@
 
     <artifactId>shiro-jakarta</artifactId>
     <name>Apache Shiro / Jakarta EE dependency chain</name>
-    <description>Dependency Chain for Apache Shiro and Jakarta EE</description>
+    <description>No-boilerplate dependencies: one dependency for Apache Shiro and Jakarta EE</description>
 
     <properties>
         <shiro2.version>2.2.1</shiro2.version>

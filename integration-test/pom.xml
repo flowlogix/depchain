@@ -11,7 +11,7 @@
 
     <artifactId>integration-test</artifactId>
     <name>Integration Test dependency chain</name>
-    <description>Dependency Chain for integration tests</description>
+    <description>No-boilerplate dependencies: one dependency for integration tests</description>
 
     <properties>
         <arquillian.core.version>1.10.2.Final</arquillian.core.version>

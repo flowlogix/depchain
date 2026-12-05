@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <name>Dependency Chain BOM</name>
-    <description>Dependency Chain root project</description>
+    <description>No-boilerplate dependencies: Dependency Chains root project</description>
     <url>https://github.com/flowlogix/depchain</url>
 
     <scm>

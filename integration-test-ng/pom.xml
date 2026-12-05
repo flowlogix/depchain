@@ -11,7 +11,7 @@
 
     <artifactId>integration-test-ng</artifactId>
     <name>Integration Test dependency chain for TestNG</name>
-    <description>Dependency Chain for integration tests using TestNG</description>
+    <description>No-boilerplate dependencies: one dependency for integration tests using TestNG</description>
 
     <dependencies>
         <dependency>
