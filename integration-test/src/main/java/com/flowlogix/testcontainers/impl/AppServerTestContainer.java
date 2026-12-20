@@ -17,47 +17,42 @@ package com.flowlogix.testcontainers.impl;
 
 import com.flowlogix.testcontainers.ContainerInterface;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.IntSupplier;
-import java.util.function.Supplier;
+import static com.flowlogix.testcontainers.impl.ServerDefinition.SERVER_TYPE_PROPERTY;
 import static java.util.function.Predicate.not;
 
+/**
+ * Runs the application server in a container. The type of the server is the {@code server.type} system property:
+ * Payara (default), GlassFish, WildFly or OpenLiberty
+ */
 public class AppServerTestContainer implements ContainerInterface {
     private GenericContainer<?> server;
 
     @SuppressWarnings("checkstyle:MagicNumber")
     @Override
     public ContainerInterface start(Consumer<GenericContainer<?>> preStart, Consumer<GenericContainer<?>> postStart) {
-        if (server == null && !Boolean.getBoolean("test.containers.skip")) {
+        ServerDefinition definition = ServerDefinition.of(System.getProperty(SERVER_TYPE_PROPERTY));
+        if (Boolean.getBoolean("test.containers.skip")) {
+            definition.external();
+        } else if (server == null) {
             Optional<String> imageName = Optional.ofNullable(System.getProperty("payara.image.name",
                             System.getProperty("server.image.name")))
                     .filter(not(String::isBlank));
             double memory = Double.parseDouble(System.getProperty("payara.memory.gb",
                     System.getProperty("server.memory.gb", "1.5")));
-            server = new GenericContainer<>(DockerImageName.parse(imageName.orElse("payara/server-full")))
-                    .withExposedPorts(4848, 8080, 8181, 9009, 8686, 9010)
+            server = new GenericContainer<>(DockerImageName.parse(imageName.orElseGet(definition::defaultImageName)))
                     .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig()
-                            .withMemory((long) (memory * 1024 * 1024 * 1024)))
-                    .waitingFor(Wait.forLogMessage(".*(Payara Server|GlassFish).*startup time.*\\n", 1));
+                            .withMemory((long) (memory * 1024 * 1024 * 1024)));
+            definition.configure(server);
             preStart.accept(server);
             if (Boolean.getBoolean("test.containers.jdk.turn-off-sve")) {
                 server.getEnvMap().compute("JAVA_TOOL_OPTIONS",
                         (k, v) ->  v == null ? "-XX:UseSVE=0" : v + " -XX:UseSVE=0");
             }
             server.start();
-            System.out.printf("# Server debugger location: %s:%d%n", server.getHost(), server.getMappedPort(9009));
-            System.out.printf("# Server JMX location: %s:%d,%d%n", server.getHost(),
-                    server.getMappedPort(8686), server.getMappedPort(9010));
-            setServerSystemProperty("adminHost", server::getHost);
-            setServerSystemProperty("adminPort", () -> server.getMappedPort(4848));
-            setServerSystemProperty("httpPort", () -> server.getMappedPort(8080));
-            setServerSystemProperty("httpsPort", () -> server.getMappedPort(8181));
-            if (System.getProperty("sslPort", "").isBlank()) {
-                System.setProperty("sslPort", Integer.toString(server.getMappedPort(8181)));
-            }
+            definition.started(server);
             postStart.accept(server);
         }
         return this;
@@ -70,14 +65,5 @@ public class AppServerTestContainer implements ContainerInterface {
         }
         server = null;
         return this;
-    }
-
-    private void setServerSystemProperty(String property, Supplier<String> value) {
-        System.setProperty(property, value.get());
-        System.setProperty("glassfish." + property, value.get());
-    }
-
-    private void setServerSystemProperty(String property, IntSupplier value) {
-        setServerSystemProperty(property, () -> Integer.toString(value.getAsInt()));
     }
 }

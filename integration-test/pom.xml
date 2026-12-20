@@ -16,6 +16,7 @@
     <properties>
         <arquillian.core.version>1.10.2.Final</arquillian.core.version>
         <arquillian.protocol.version>10.0.0.Final</arquillian.protocol.version>
+        <sslcontext.kickstart.version>9.1.0</sslcontext.kickstart.version>
     </properties>
 
     <dependencies>
@@ -33,6 +34,18 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Trusts the certificate that Open Liberty makes for itself, only projects on Open Liberty need to have it -->
+        <dependency>
+            <groupId>io.github.hakky54</groupId>
+            <artifactId>sslcontext-kickstart</artifactId>
+            <version>${sslcontext.kickstart.version}</version>
+            <optional>true</optional>
         </dependency>
 
         <!-- Base Arquillian Resolver APIs -->

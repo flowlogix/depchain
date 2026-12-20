@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Server configuration for integration tests, the placeholders are filled in by OpenLibertyDefinition -->
+<server description="Integration tests">
+    <featureManager>
+        %s
+        <feature>restConnector-2.0</feature>
+    </featureManager>
+    <variable name="defaultHostName" value="%s"/>
+    <quickStartSecurity userName="%s" userPassword="%s"/>
+    <keyStore id="defaultKeyStore" password="integration-tests"/>
+    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="%d" httpsPort="%d"/>
+    <!-- Arquillian deploys by uploading applications here -->
+    <remoteFileAccess>
+        <writeDir>${server.config.dir}/dropins</writeDir>
+    </remoteFileAccess>
+    <applicationMonitor updateTrigger="polled" pollingRate="500ms"/>
+</server>
