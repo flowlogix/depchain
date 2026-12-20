@@ -15,12 +15,12 @@
  */
 package com.flowlogix.testcontainers.impl;
 
+import com.flowlogix.plugins.common.ServerFamily;
 import com.flowlogix.testcontainers.ContainerInterface;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 import java.util.Optional;
 import java.util.function.Consumer;
-import static com.flowlogix.testcontainers.impl.ServerDefinition.SERVER_TYPE_PROPERTY;
 import static java.util.function.Predicate.not;
 
 /**
@@ -33,7 +33,8 @@ public class AppServerTestContainer implements ContainerInterface {
     @SuppressWarnings("checkstyle:MagicNumber")
     @Override
     public ContainerInterface start(Consumer<GenericContainer<?>> preStart, Consumer<GenericContainer<?>> postStart) {
-        ServerDefinition definition = ServerDefinition.of(System.getProperty(SERVER_TYPE_PROPERTY));
+        ServerDefinition definition = ServerDefinition.TYPES
+                .get(ServerFamily.of(System.getProperty(ServerFamily.PROPERTY))).get();
         if (Boolean.getBoolean("test.containers.skip")) {
             definition.external();
         } else if (server == null) {

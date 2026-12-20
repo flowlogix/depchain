@@ -15,13 +15,10 @@
  */
 package com.flowlogix.testcontainers.impl;
 
-import org.apache.commons.lang3.StringUtils;
+import com.flowlogix.plugins.common.ServerFamily;
 import org.testcontainers.containers.GenericContainer;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 /**
  * What is different between the application servers that run in a container.
@@ -29,19 +26,12 @@ import java.util.stream.Collectors;
  */
 interface ServerDefinition {
     /**
-     * System property with the type of the server: payara (default), glassfish, wildfly or openliberty.
+     * What creates the definition of each server.
      */
-    String SERVER_TYPE_PROPERTY = "server.type";
-
-    /**
-     * Server types, and what creates their definitions. Payara and GlassFish are the same, and need no type.
-     */
-    Map<String, Supplier<ServerDefinition>> TYPES = Map.of(
-            "", GlassFishDefinition::new,
-            "payara", GlassFishDefinition::new,
-            "glassfish", GlassFishDefinition::new,
-            "wildfly", WildFlyDefinition::new,
-            "openliberty", OpenLibertyDefinition::new);
+    Map<ServerFamily, Supplier<ServerDefinition>> TYPES = Map.of(
+            ServerFamily.GLASSFISH, GlassFishDefinition::new,
+            ServerFamily.WILDFLY, WildFlyDefinition::new,
+            ServerFamily.OPENLIBERTY, OpenLibertyDefinition::new);
 
     /**
      * Image to run when none is specified.
@@ -64,12 +54,5 @@ interface ServerDefinition {
      * Prepares the tests for a server that runs outside of a container, which nothing is known about.
      */
     default void external() {
-    }
-
-    static ServerDefinition of(String serverType) {
-        return Optional.ofNullable(TYPES.get(StringUtils.stripToEmpty(serverType).toLowerCase(Locale.ROOT)))
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Unsupported %s: %s, supported: %s",
-                        SERVER_TYPE_PROPERTY, serverType, TYPES.keySet().stream().filter(StringUtils::isNotEmpty).sorted()
-                                .collect(Collectors.joining(", "))))).get();
     }
 }

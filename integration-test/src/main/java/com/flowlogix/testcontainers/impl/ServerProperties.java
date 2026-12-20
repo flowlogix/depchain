@@ -66,7 +66,7 @@ final class ServerProperties {
      * Arquillian reads these in addition to arquillian.xml, so the container does not have to be there.
      */
     static String arquillianProperty(String container, String property) {
-        return String.format("arq.container.%s.configuration.%s", container, property);
+        return "arq.container.%s.configuration.%s".formatted(container, property);
     }
 
     /**

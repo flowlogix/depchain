@@ -15,11 +15,12 @@
  */
 package com.flowlogix.testcontainers.impl;
 
+import com.flowlogix.plugins.common.Hosts;
+import com.flowlogix.plugins.common.OpenLiberty;
+import com.flowlogix.plugins.common.ServerFamily;
 import com.google.common.xml.XmlEscapers;
-import lombok.SneakyThrows;
 import nl.altindag.ssl.SSLFactory;
 import nl.altindag.ssl.util.CertificateExtractingClient;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 import org.testcontainers.DockerClientFactory;
@@ -28,14 +29,10 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
 import org.testcontainers.images.builder.Transferable;
 import javax.net.ssl.SSLContext;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 import static com.flowlogix.testcontainers.impl.ServerProperties.arquillianProperty;
-import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**
  * Open Liberty, with the configuration of the server in the image replaced.
@@ -45,13 +42,9 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  * by copying files to {@code /config/configDropins/overrides}
  */
 class OpenLibertyDefinition implements ServerDefinition {
-    static final String ADMIN_USER = "admin";
-    static final String ADMIN_PASSWORD = "admin";
-    static final String SERVER_NAME = "defaultServer";
     static final String SERVER_CONFIG = "/config/server.xml";
-    static final String SERVER_CONFIG_TEMPLATE = "/com/flowlogix/testcontainers/impl/openliberty-server.xml";
-    static final int HTTP_PORT = 9080;
-    static final int HTTPS_PORT = 9443;
+    static final int HTTP_PORT = ServerFamily.OPENLIBERTY.getHttpPort();
+    static final int HTTPS_PORT = ServerFamily.OPENLIBERTY.getAdminPort();
     static final int DEBUG_PORT = 7777;
     /**
      * System property with the features of the server, separated by commas.
@@ -81,7 +74,7 @@ class OpenLibertyDefinition implements ServerDefinition {
                 .withEnv("WLP_DEBUG_SUSPEND", "n")
                 .withEnv("WLP_DEBUG_REMOTE", "y")
                 // clean, because what the image remembers is for the features of its own configuration
-                .withCommand("/opt/ol/wlp/bin/server", "debug", SERVER_NAME, "--clean")
+                .withCommand("/opt/ol/wlp/bin/server", "debug", OpenLiberty.DEFAULT_SERVER, "--clean")
                 .waitingFor(new WaitAllStrategy()
                         .withStrategy(Wait.forLogMessage(".*CWWKF0011I.*\\n", 1))
                         .withStrategy(Wait.forListeningPorts(HTTPS_PORT)));
@@ -98,7 +91,8 @@ class OpenLibertyDefinition implements ServerDefinition {
         trust(server.getHost(), httpsPort);
 
         String container = ServerProperties.arquillian("openliberty-remote", Map.of("hostName", server.getHost(),
-                "serverName", SERVER_NAME, "username", ADMIN_USER, "password", ADMIN_PASSWORD,
+                "serverName", OpenLiberty.DEFAULT_SERVER,
+                "username", ServerFamily.ADMIN_USER, "password", ServerFamily.ADMIN_PASSWORD,
                 "httpPort", httpPort, "httpsPort", httpsPort));
         ServerProperties.setIfBlank(arquillianProperty(container, "appDeployTimeout"), DEPLOY_TIMEOUT);
     }
@@ -112,7 +106,7 @@ class OpenLibertyDefinition implements ServerDefinition {
     public void external() {
         String container = System.getProperty(ServerProperties.ARQUILLIAN_LAUNCH_PROPERTY, "");
         String host = System.getProperty(arquillianProperty(container, "hostName"), "");
-        if (!host.isBlank() && isLoopback(host)) {
+        if (!host.isBlank() && Hosts.isLoopback(host)) {
             trust(host, Integer.getInteger(arquillianProperty(container, "httpsPort"), HTTPS_PORT));
         }
     }
@@ -122,19 +116,11 @@ class OpenLibertyDefinition implements ServerDefinition {
      * in addition to the certificates that the JVM trusts already.
      */
     private static void trust(String host, int port) {
-        String server = String.format("https://%s:%d", host, port);
+        String server = "https://%s:%d".formatted(host, port);
         var certificates = CertificateExtractingClient.builder().withTimeout(TRUST_TIMEOUT_MILLIS).build().get(server);
         Validate.validState(!certificates.isEmpty(), "No certificate from the server at %s", server);
         SSLContext.setDefault(SSLFactory.builder().withDefaultTrustMaterial().withTrustMaterial(certificates)
                 .build().getSslContext());
-    }
-
-    private static boolean isLoopback(String host) {
-        try {
-            return InetAddress.getByName(host).isLoopbackAddress();
-        } catch (UnknownHostException e) {
-            return false;
-        }
     }
 
     /**
@@ -143,13 +129,27 @@ class OpenLibertyDefinition implements ServerDefinition {
      * @param hostName name that the server is reached by, which its certificate is made for
      * @param features features of the server, separated by commas, Jakarta EE when blank
      */
-    @SneakyThrows(IOException.class)
     static String serverConfig(String hostName, String features) {
-        return String.format(IOUtils.resourceToString(SERVER_CONFIG_TEMPLATE, UTF_8),
-                Arrays.stream(StringUtils.defaultIfBlank(features, DEFAULT_FEATURES).split(","))
+        return """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <server description="Integration tests">
+                    <featureManager>
+                        %s
+                        %s
+                    </featureManager>
+                    <variable name="defaultHostName" value="%s"/>
+                    <quickStartSecurity userName="%s" userPassword="%s"/>
+                    <keyStore id="defaultKeyStore" password="integration-tests"/>
+                    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="%d" httpsPort="%d"/>
+                    <!-- Arquillian deploys by uploading applications here -->
+                    %s
+                    <applicationMonitor updateTrigger="polled" pollingRate="500ms"/>
+                </server>
+                """.formatted(Arrays.stream(StringUtils.defaultIfBlank(features, DEFAULT_FEATURES).split(","))
                         .map(String::strip).filter(StringUtils::isNotEmpty)
-                        .map(feature -> String.format("<feature>%s</feature>", XmlEscapers.xmlContentEscaper().escape(feature)))
+                        .map(feature -> "<feature>%s</feature>".formatted(XmlEscapers.xmlContentEscaper().escape(feature)))
                         .collect(Collectors.joining("\n        ")),
-                XmlEscapers.xmlAttributeEscaper().escape(hostName), ADMIN_USER, ADMIN_PASSWORD, HTTP_PORT, HTTPS_PORT);
+                OpenLiberty.REST_CONNECTOR_FEATURE, XmlEscapers.xmlAttributeEscaper().escape(hostName),
+                ServerFamily.ADMIN_USER, ServerFamily.ADMIN_PASSWORD, HTTP_PORT, HTTPS_PORT, OpenLiberty.REMOTE_FILE_ACCESS);
     }
 }

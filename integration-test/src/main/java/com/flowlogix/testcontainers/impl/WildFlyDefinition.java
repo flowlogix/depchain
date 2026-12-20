@@ -15,6 +15,7 @@
  */
 package com.flowlogix.testcontainers.impl;
 
+import com.flowlogix.plugins.common.ServerFamily;
 import org.apache.commons.lang3.StringUtils;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -27,26 +28,16 @@ import java.util.Map;
  * Arquillian asks the server for the location of the application, so the server has to listen
  * on the same HTTP ports inside and outside of the container.
  */
-class WildFlyDefinition implements ServerDefinition {
-    static final String ADMIN_USER = "admin";
-    static final String ADMIN_PASSWORD = "admin";
-    static final int MANAGEMENT_PORT = 9990;
+record WildFlyDefinition(int httpPort, int httpsPort) implements ServerDefinition {
+    static final int MANAGEMENT_PORT = ServerFamily.WILDFLY.getAdminPort();
     static final int DEBUG_PORT = 8787;
     /**
      * System property with the configuration file of the server, standalone-full.xml for example.
      */
     static final String SERVER_CONFIG_PROPERTY = "wildfly.server.config";
 
-    private final int httpPort;
-    private final int httpsPort;
-
     WildFlyDefinition() {
         this(ServerProperties.freePort(), ServerProperties.freePort());
-    }
-
-    WildFlyDefinition(int httpPort, int httpsPort) {
-        this.httpPort = httpPort;
-        this.httpsPort = httpsPort;
     }
 
     @Override
@@ -68,14 +59,15 @@ class WildFlyDefinition implements ServerDefinition {
         int managementPort = server.getMappedPort(MANAGEMENT_PORT);
         ServerProperties.server(server.getHost(), managementPort, httpPort, httpsPort);
         ServerProperties.arquillian("wildfly-docker", Map.of("managementAddress", server.getHost(),
-                "managementPort", managementPort, "username", ADMIN_USER, "password", ADMIN_PASSWORD));
+                "managementPort", managementPort, "username", ServerFamily.ADMIN_USER, "password", ServerFamily.ADMIN_PASSWORD));
     }
 
     String command(String serverConfig) {
-        return String.format("\"$JBOSS_HOME/bin/add-user.sh\" -u %s -p %s --silent"
-                        + " && exec \"$JBOSS_HOME/bin/standalone.sh\" -b 0.0.0.0 -bmanagement 0.0.0.0"
-                        + " -Djboss.http.port=%d -Djboss.https.port=%d --debug '*:%d'%s",
-                ADMIN_USER, ADMIN_PASSWORD, httpPort, httpsPort, DEBUG_PORT, StringUtils.isBlank(serverConfig) ? ""
-                        : String.format(" --server-config='%s'", serverConfig.strip()));
+        return """
+                "$JBOSS_HOME/bin/add-user.sh" -u %s -p %s --silent \
+                && exec "$JBOSS_HOME/bin/standalone.sh" -b 0.0.0.0 -bmanagement 0.0.0.0 \
+                -Djboss.http.port=%d -Djboss.https.port=%d --debug '*:%d'%s"""
+                .formatted(ServerFamily.ADMIN_USER, ServerFamily.ADMIN_PASSWORD, httpPort, httpsPort, DEBUG_PORT,
+                        StringUtils.isBlank(serverConfig) ? "" : " --server-config='%s'".formatted(serverConfig.strip()));
     }
 }

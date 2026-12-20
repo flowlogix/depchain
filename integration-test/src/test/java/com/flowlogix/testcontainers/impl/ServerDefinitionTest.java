@@ -15,6 +15,7 @@
  */
 package com.flowlogix.testcontainers.impl;
 
+import com.flowlogix.plugins.common.ServerFamily;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,22 +30,13 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ServerDefinitionTest {
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(strings = {"", " ", "payara", "glassfish", "Payara"})
-    void payaraAndGlassFishByDefault(String serverType) {
-        assertThat(ServerDefinition.of(serverType)).isInstanceOf(GlassFishDefinition.class);
-        assertThat(ServerDefinition.of(serverType).defaultImageName()).isEqualTo("payara/server-full");
-    }
-
     @Test
-    void unsupported() {
-        assertThatThrownBy(() -> ServerDefinition.of("tomcat"))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Unsupported server.type: tomcat, supported: glassfish, openliberty, payara, wildfly");
+    void everyServerHasDefinition() {
+        assertThat(ServerDefinition.TYPES).containsOnlyKeys(ServerFamily.values());
+        assertThat(ServerDefinition.TYPES.get(ServerFamily.of(null)).get().defaultImageName())
+                .as("Payara by default").isEqualTo("payara/server-full");
     }
 
     @Nested
