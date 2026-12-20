@@ -16,7 +16,7 @@
     <properties>
         <arquillian.core.version>1.10.2.Final</arquillian.core.version>
         <arquillian.protocol.version>10.0.0.Final</arquillian.protocol.version>
-        <sslcontext.kickstart.version>9.1.0</sslcontext.kickstart.version>
+        <ayza.version>10.1.2</ayza.version>
         <container.deploy.common.version>1.6</container.deploy.common.version>
     </properties>
 
@@ -50,8 +50,8 @@
         <!-- Trusts the certificate that Open Liberty makes for itself, only projects on Open Liberty need to have it -->
         <dependency>
             <groupId>io.github.hakky54</groupId>
-            <artifactId>sslcontext-kickstart</artifactId>
-            <version>${sslcontext.kickstart.version}</version>
+            <artifactId>ayza</artifactId>
+            <version>${ayza.version}</version>
             <optional>true</optional>
         </dependency>
 
