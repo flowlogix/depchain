@@ -16,7 +16,6 @@
     <properties>
         <arquillian.core.version>1.10.2.Final</arquillian.core.version>
         <arquillian.protocol.version>10.0.0.Final</arquillian.protocol.version>
-        <ayza.version>10.1.2</ayza.version>
         <container.deploy.common.version>1.6</container.deploy.common.version>
     </properties>
 
@@ -51,7 +50,6 @@
         <dependency>
             <groupId>io.github.hakky54</groupId>
             <artifactId>ayza</artifactId>
-            <version>${ayza.version}</version>
             <optional>true</optional>
         </dependency>
 
