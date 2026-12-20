@@ -26,9 +26,7 @@ import java.util.Optional;
 import static com.flowlogix.testcontainers.impl.ServerProperties.ARQUILLIAN_LAUNCH_PROPERTY;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * One at a time, because system properties are the same for all tests that run in parallel.
- */
+/// One at a time, because system properties are the same for all tests that run in parallel.
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
 class ServerPropertiesTest {
     private static final String PROPERTY = ServerPropertiesTest.class.getName();

@@ -20,39 +20,27 @@ import org.testcontainers.containers.GenericContainer;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * What is different between the application servers that run in a container.
- * Chosen by the {@code server.type} system property
- */
+/// What is different between the application servers that run in a container.
+/// Chosen by the `server.type` system property
 interface ServerDefinition {
-    /**
-     * What creates the definition of each server.
-     */
+    /** What creates the definition of each server. */
     Map<ServerFamily, Supplier<ServerDefinition>> TYPES = Map.of(
             ServerFamily.GLASSFISH, GlassFishDefinition::new,
             ServerFamily.WILDFLY, WildFlyDefinition::new,
             ServerFamily.OPENLIBERTY, OpenLibertyDefinition::new);
 
-    /**
-     * Image to run when none is specified.
-     *
-     * @return name of the image
-     */
+    /// Image to run when none is specified.
+    ///
+    /// @return name of the image
     String defaultImageName();
 
-    /**
-     * Sets ports, startup command and the way to tell that the server is ready, before the container is started.
-     */
+    /// Sets ports, startup command and the way to tell that the server is ready, before the container is started.
     void configure(GenericContainer<?> server);
 
-    /**
-     * Tells the tests and Arquillian where the server is, after the container is started.
-     */
+    /// Tells the tests and Arquillian where the server is, after the container is started.
     void started(GenericContainer<?> server);
 
-    /**
-     * Prepares the tests for a server that runs outside of a container, which nothing is known about.
-     */
+    /// Prepares the tests for a server that runs outside of a container, which nothing is known about.
     default void external() {
     }
 }

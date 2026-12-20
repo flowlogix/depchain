@@ -23,10 +23,8 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import static java.util.function.Predicate.not;
 
-/**
- * Runs the application server in a container. The type of the server is the {@code server.type} system property:
- * Payara (default), GlassFish, WildFly or OpenLiberty
- */
+/// Runs the application server in a container. The type of the server is the `server.type` system property,
+/// Payara when it is not set.
 public class AppServerTestContainer implements ContainerInterface {
     private GenericContainer<?> server;
 

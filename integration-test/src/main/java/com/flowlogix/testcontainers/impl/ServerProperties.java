@@ -21,14 +21,10 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.util.Map;
 
-/**
- * System properties that tell the tests and Arquillian where the server is.
- */
-final class ServerProperties {
-    static final String ARQUILLIAN_LAUNCH_PROPERTY = "arquillian.launch";
-
-    private ServerProperties() {
-    }
+/// System properties that tell the tests and Arquillian where the server is.
+interface ServerProperties {
+    /** System property with the name of the Arquillian container that the tests run with. */
+    String ARQUILLIAN_LAUNCH_PROPERTY = "arquillian.launch";
 
     static void set(String property, Object value) {
         System.setProperty(property, String.valueOf(value));
@@ -40,21 +36,17 @@ final class ServerProperties {
         }
     }
 
-    /**
-     * Where the server is, for the tests.
-     */
+    /// Where the server is, for the tests.
     static void server(String host, int adminPort, int httpPort, int httpsPort) {
         Map.of("adminHost", host, "adminPort", adminPort, "httpPort", httpPort, "httpsPort", httpsPort)
                 .forEach(ServerProperties::set);
         setIfBlank("sslPort", httpsPort);
     }
 
-    /**
-     * Configures the Arquillian container that the tests run with, the one that is launched.
-     * When none is chosen, the default one is, so the properties set here are the ones that are used
-     *
-     * @return name of the Arquillian container that was configured
-     */
+    /// Configures the Arquillian container that the tests run with, the one that is launched.
+    /// When none is chosen, the default one is, so the properties set here are the ones that are used
+    ///
+    /// @return name of the Arquillian container that was configured
     static String arquillian(String defaultContainer, Map<String, ?> configuration) {
         setIfBlank(ARQUILLIAN_LAUNCH_PROPERTY, defaultContainer);
         String container = System.getProperty(ARQUILLIAN_LAUNCH_PROPERTY);
@@ -62,16 +54,12 @@ final class ServerProperties {
         return container;
     }
 
-    /**
-     * Arquillian reads these in addition to arquillian.xml, so the container does not have to be there.
-     */
+    /// Arquillian reads these in addition to arquillian.xml, so the container does not have to be there.
     static String arquillianProperty(String container, String property) {
         return "arq.container.%s.configuration.%s".formatted(container, property);
     }
 
-    /**
-     * For servers that have to listen on the same port inside and outside of the container.
-     */
+    /// For servers that have to listen on the same port inside and outside of the container.
     @SneakyThrows(IOException.class)
     static int freePort() {
         try (ServerSocket socket = new ServerSocket(0)) {

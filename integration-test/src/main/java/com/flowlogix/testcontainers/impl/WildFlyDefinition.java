@@ -22,18 +22,14 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import java.util.List;
 import java.util.Map;
 
-/**
- * WildFly, with a management user added.
- * The one in the image only works from inside of the container.
- * Arquillian asks the server for the location of the application, so the server has to listen
- * on the same HTTP ports inside and outside of the container.
- */
+/// WildFly, with a management user added.
+/// The one in the image only works from inside of the container.
+/// Arquillian asks the server for the location of the application, so the server has to listen
+/// on the same HTTP ports inside and outside of the container.
 record WildFlyDefinition(int httpPort, int httpsPort) implements ServerDefinition {
     static final int MANAGEMENT_PORT = ServerFamily.WILDFLY.getAdminPort();
     static final int DEBUG_PORT = 8787;
-    /**
-     * System property with the configuration file of the server, standalone-full.xml for example.
-     */
+    /// System property with the configuration file of the server, standalone-full.xml for example.
     static final String SERVER_CONFIG_PROPERTY = "wildfly.server.config";
 
     WildFlyDefinition() {

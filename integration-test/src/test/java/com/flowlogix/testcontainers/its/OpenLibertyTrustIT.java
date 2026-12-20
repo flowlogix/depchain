@@ -41,11 +41,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Open Liberty that runs outside of a container, which is what the server-local and server-remote profiles are.
- * Against a server with a certificate that it made for itself, like the one of Open Liberty.
- * One test at a time, because system properties and the default SSL context are the same for all tests
- */
+/// Open Liberty that runs outside of a container, which is what the server-local and server-remote profiles are.
+/// Against a server with a certificate that it made for itself, like the one of Open Liberty.
+/// One test at a time, because system properties and the default SSL context are the same for all tests
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
 class OpenLibertyTrustIT {
     private static final char[] PASSWORD = "changeit".toCharArray();

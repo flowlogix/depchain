@@ -34,30 +34,22 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import static com.flowlogix.testcontainers.impl.ServerProperties.arquillianProperty;
 
-/**
- * Open Liberty, with the configuration of the server in the image replaced.
- * The one here lets Arquillian deploy from outside of the container,
- * which is done over HTTPS with a user name and a password.
- * More configuration can be added before the container starts,
- * by copying files to {@code /config/configDropins/overrides}
- */
+/// Open Liberty, with the configuration of the server in the image replaced.
+/// The one here lets Arquillian deploy from outside of the container,
+/// which is done over HTTPS with a user name and a password.
+/// More configuration can be added before the container starts,
+/// by copying files to `/config/configDropins/overrides`
 class OpenLibertyDefinition implements ServerDefinition {
     static final String SERVER_CONFIG = "/config/server.xml";
     static final int HTTP_PORT = ServerFamily.OPENLIBERTY.getHttpPort();
     static final int HTTPS_PORT = ServerFamily.OPENLIBERTY.getAdminPort();
     static final int DEBUG_PORT = 7777;
-    /**
-     * System property with the features of the server, separated by commas.
-     */
+    /// System property with the features of the server, separated by commas.
     static final String FEATURES_PROPERTY = "openliberty.features";
     static final String DEFAULT_FEATURES = "jakartaee-11.0";
-    /**
-     * Seconds to wait for an application to start, the default of Arquillian is too short for a new server.
-     */
+    /// Seconds to wait for an application to start, the default of Arquillian is too short for a new server.
     static final int DEPLOY_TIMEOUT = 120;
-    /**
-     * A server that does not show its certificate for this long is not going to, and the build does not wait forever.
-     */
+    /// A server that does not show its certificate for this long is not going to, and the build does not wait forever.
     static final int TRUST_TIMEOUT_MILLIS = 30_000;
 
     @Override
@@ -97,11 +89,9 @@ class OpenLibertyDefinition implements ServerDefinition {
         ServerProperties.setIfBlank(arquillianProperty(container, "appDeployTimeout"), DEPLOY_TIMEOUT);
     }
 
-    /**
-     * Arquillian deploys remotely to a server that it is given the host of, over HTTPS.
-     * A server on this machine made its certificate itself too, so it is trusted here.
-     * A server anywhere else has to have a certificate that this JVM trusts already.
-     */
+    /// Arquillian deploys remotely to a server that it is given the host of, over HTTPS.
+    /// A server on this machine made its certificate itself too, so it is trusted here.
+    /// A server anywhere else has to have a certificate that this JVM trusts already.
     @Override
     public void external() {
         String container = System.getProperty(ServerProperties.ARQUILLIAN_LAUNCH_PROPERTY, "");
@@ -111,10 +101,8 @@ class OpenLibertyDefinition implements ServerDefinition {
         }
     }
 
-    /**
-     * Makes this JVM trust the certificate that the server made for itself,
-     * in addition to the certificates that the JVM trusts already.
-     */
+    /// Makes this JVM trust the certificate that the server made for itself,
+    /// in addition to the certificates that the JVM trusts already.
     private static void trust(String host, int port) {
         String server = "https://%s:%d".formatted(host, port);
         var certificates = CertificateExtractingClient.builder().withTimeout(TRUST_TIMEOUT_MILLIS).build().get(server);
@@ -123,12 +111,10 @@ class OpenLibertyDefinition implements ServerDefinition {
                 .build().getSslContext());
     }
 
-    /**
-     * Configuration of the server, in place of the one in the image.
-     *
-     * @param hostName name that the server is reached by, which its certificate is made for
-     * @param features features of the server, separated by commas, Jakarta EE when blank
-     */
+    /// Configuration of the server, in place of the one in the image.
+    ///
+    /// @param hostName name that the server is reached by, which its certificate is made for
+    /// @param features features of the server, separated by commas, Jakarta EE when blank
     static String serverConfig(String hostName, String features) {
         return """
                 <?xml version="1.0" encoding="UTF-8"?>

@@ -18,9 +18,7 @@ package com.flowlogix.testcontainers.impl;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 
-/**
- * Payara and GlassFish.
- */
+/// Payara and GlassFish.
 @SuppressWarnings("checkstyle:MagicNumber")
 class GlassFishDefinition implements ServerDefinition {
     @Override
