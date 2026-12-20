@@ -60,11 +60,15 @@ class OpenLibertyTrustIT {
     static void startServer(@TempDir Path directory) throws Exception {
         defaultContext = SSLContext.getDefault();
         Path keyStoreFile = directory.resolve("server.p12");
+        Path keytoolOutput = directory.resolve("keytool.log");
         Process keytool = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "keytool").toString(),
                 "-genkeypair", "-alias", "server", "-keyalg", "RSA", "-dname", "CN=localhost",
                 "-ext", "SAN=dns:localhost,ip:127.0.0.1", "-validity", "1", "-storetype", "PKCS12",
-                "-keystore", keyStoreFile.toString(), "-storepass", new String(PASSWORD)).inheritIO().start();
-        assertThat(keytool.waitFor()).isZero();
+                "-keystore", keyStoreFile.toString(), "-storepass", new String(PASSWORD))
+                // keytool reports what it made as an error, which is a warning of the build
+                .redirectErrorStream(true).redirectOutput(keytoolOutput.toFile()).start();
+        int exitCode = keytool.waitFor();
+        assertThat(exitCode).as(Files.readString(keytoolOutput)).isZero();
 
         KeyStore keyStore = KeyStore.getInstance("PKCS12");
         try (InputStream input = Files.newInputStream(keyStoreFile)) {
